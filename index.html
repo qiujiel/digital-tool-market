@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Tool Market - Educational Game</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #151b2e;
+            --bg-card: #1a2235;
+            --accent-primary: #00d4aa;
+            --accent-secondary: #ff6b9d;
+            --accent-warning: #ffd93d;
+            --text-primary: #e8eef5;
+            --text-secondary: #8b9bb8;
+            --border: #2a3548;
+            --success: #00d4aa;
+            --error: #ff4757;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Instrument Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 107, 157, 0.08) 0%, transparent 50%);
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+            border-bottom: 2px solid var(--border);
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+        }
+
+        .header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Instrument Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 4px 20px rgba(0, 212, 170, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .badge-primary {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .badge-warning {
+            background: rgba(255, 217, 61, 0.2);
+            color: var(--accent-warning);
+            border: 1px solid var(--accent-warning);
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tool-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Instrument Sans', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.1);
+        }
+
+        .balance-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .balance-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .balance-amount {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .tool-purchase-option {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tool-purchase-option:hover:not(.disabled) {
+            border-color: var(--accent-primary);
+            background: var(--bg-card);
+            transform: translateY(-2px);
+        }
+
+        .tool-purchase-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(0, 212, 170, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 212, 170, 0.2);
+        }
+
+        .tool-purchase-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--bg-secondary);
+        }
+
+        .tool-purchase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .tool-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .tool-price {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .tool-info {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .purchase-summary {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .purchased-tool-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-top: 1rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--accent-primary), #00b894);
+            border: none;
+            color: var(--bg-primary);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Instrument Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-card);
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error), #e84118);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .error-message {
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        .success-message {
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        .info-message {
+            background: rgba(0, 212, 170, 0.05);
+            border: 1px solid var(--accent-primary);
+            color: var(--text-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .warning-message {
+            background: rgba(255, 217, 61, 0.1);
+            border: 1px solid var(--accent-warning);
+            color: var(--accent-warning);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .dashboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .dashboard-table th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .dashboard-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .dashboard-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dashboard-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--error);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            margin-left: 0.5rem;
+        }
+
+        .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            width: 250px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            text-align: left;
+            border-radius: 8px;
+            padding: 1rem;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: opacity 0.3s;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .access-control {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tool-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-table {
+                font-size: 0.85rem;
+            }
+
+            .dashboard-table th,
+            .dashboard-table td {
+                padding: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const TOOLS = {
+            'Perplexity': 25,
+            'NotebookLM': 20,
+            'Notion': 10,
+            'Gather': 10,
+            'Trello': 5
+        };
+
+        const GROUPS = ['Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5'];
+        const INITIAL_BALANCE = 25;
+
+        function generateGroupCode(groupIndex) {
+            const codes = ['MKTG', 'TECH', 'BLDG', 'GROW', 'INNV'];
+            return codes[groupIndex];
+        }
+
+        function Tooltip({ text }) {
+            return React.createElement('span', { className: 'tooltip' },
+                React.createElement('span', { className: 'tooltip-icon' }, '?'),
+                React.createElement('span', { className: 'tooltip-text' }, text)
+            );
+        }
+
+        function DigitalToolMarket() {
+            const [activeTab, setActiveTab] = useState('unlock');
+            const [toolChoices, setToolChoices] = useState({});
+            const [purchases, setPurchases] = useState({});
+            const [setupLocked, setSetupLocked] = useState(false);
+            const [purchasesSubmitted, setPurchasesSubmitted] = useState({});
+            const [currentGroupAccess, setCurrentGroupAccess] = useState(null);
+            const [accessCode, setAccessCode] = useState('');
+            const [accessError, setAccessError] = useState('');
+
+            // Load from localStorage
+            useEffect(() => {
+                const saved = localStorage.getItem('digitalToolMarket');
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        setToolChoices(data.toolChoices || {});
+                        setPurchases(data.purchases || {});
+                        setSetupLocked(data.setupLocked || false);
+                        setPurchasesSubmitted(data.purchasesSubmitted || {});
+                    } catch (e) {
+                        console.error('Error loading saved data:', e);
+                    }
+                }
+            }, []);
+
+            // Save to localStorage
+            useEffect(() => {
+                const data = {
+                    toolChoices,
+                    purchases,
+                    setupLocked,
+                    purchasesSubmitted
+                };
+                localStorage.setItem('digitalToolMarket', JSON.stringify(data));
+            }, [toolChoices, purchases, setupLocked, purchasesSubmitted]);
+
+            // Initialize purchases structure
+            useEffect(() => {
+                const newPurchases = { ...purchases };
+                let changed = false;
+                GROUPS.forEach(group => {
+                    if (!newPurchases[group]) {
+                        newPurchases[group] = [];
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    setPurchases(newPurchases);
+                }
+            }, []);
+
+            const calculations = useMemo(() => {
+                const results = {};
+
+                GROUPS.forEach(group => {
+                    const tool = toolChoices[group];
+                    const unlockCost = tool ? TOOLS[tool] : 0;
+                    const groupAccountEnd = INITIAL_BALANCE - unlockCost;
+
+                    // Calculate total spent on purchases
+                    let investmentSpent = 0;
+                    const groupPurchases = purchases[group] || [];
+                    groupPurchases.forEach(purchase => {
+                        const price = TOOLS[purchase.tool];
+                        if (price) {
+                            investmentSpent += price;
+                        }
+                    });
+
+                    const investmentUnspent = INITIAL_BALANCE - investmentSpent;
+
+                    results[group] = {
+                        tool,
+                        unlockCost,
+                        groupAccountEnd,
+                        investmentSpent,
+                        investmentUnspent,
+                        directSalesEarned: 0,
+                        redistributedRevenueReceived: 0,
+                        purchasedTools: groupPurchases
+                    };
+                });
+
+                // Calculate direct sales
+                GROUPS.forEach(targetGroup => {
+                    let directSales = 0;
+                    GROUPS.forEach(sourceGroup => {
+                        if (sourceGroup !== targetGroup) {
+                            const groupPurchases = purchases[sourceGroup] || [];
+                            groupPurchases.forEach(purchase => {
+                                if (purchase.fromGroup === targetGroup) {
+                                    const price = TOOLS[purchase.tool];
+                                    if (price) {
+                                        directSales += price;
+                                    }
+                                }
+                            });
+                        }
+                    });
+                    results[targetGroup].directSalesEarned = directSales;
+                });
+
+                // Calculate redistribution
+                GROUPS.forEach(donorGroup => {
+                    const unspent = results[donorGroup].investmentUnspent;
+                    if (unspent > 0) {
+                        let eligibleTotalSales = 0;
+                        GROUPS.forEach(recipientGroup => {
+                            if (recipientGroup !== donorGroup) {
+                                eligibleTotalSales += results[recipientGroup].directSalesEarned;
+                            }
+                        });
+
+                        if (eligibleTotalSales > 0) {
+                            GROUPS.forEach(recipientGroup => {
+                                if (recipientGroup !== donorGroup) {
+                                    const recipientSales = results[recipientGroup].directSalesEarned;
+                                    const redistribution = unspent * (recipientSales / eligibleTotalSales);
+                                    results[recipientGroup].redistributedRevenueReceived += redistribution;
+                                }
+                            });
+                        }
+                    }
+                });
+
+                // Calculate totals
+                GROUPS.forEach(group => {
+                    results[group].totalRevenue = results[group].directSalesEarned + results[group].redistributedRevenueReceived;
+                    results[group].netOutcome = results[group].totalRevenue - results[group].unlockCost;
+                });
+
+                return results;
+            }, [toolChoices, purchases]);
+
+            const handleToolChoice = (group, tool) => {
+                if (!setupLocked) {
+                    setToolChoices({ ...toolChoices, [group]: tool });
+                }
+            };
+
+            const handlePurchaseTool = (fromGroup, targetGroup, tool) => {
+                const newPurchases = { ...purchases };
+                if (!newPurchases[fromGroup]) {
+                    newPurchases[fromGroup] = [];
+                }
+
+                const alreadyPurchased = newPurchases[fromGroup].some(
+                    p => p.tool === tool && p.fromGroup === targetGroup
+                );
+
+                if (alreadyPurchased) {
+                    newPurchases[fromGroup] = newPurchases[fromGroup].filter(
+                        p => !(p.tool === tool && p.fromGroup === targetGroup)
+                    );
+                } else {
+                    newPurchases[fromGroup].push({
+                        tool: tool,
+                        fromGroup: targetGroup,
+                        price: TOOLS[tool]
+                    });
+                }
+
+                setPurchases(newPurchases);
+            };
+
+            const handleSubmitPurchases = (group) => {
+                const totalSpent = calculations[group].investmentSpent;
+                if (totalSpent > INITIAL_BALANCE) {
+                    return;
+                }
+                setPurchasesSubmitted({ ...purchasesSubmitted, [group]: true });
+                setCurrentGroupAccess(null);
+                setAccessCode('');
+            };
+
+            const handleAccessCode = (code) => {
+                const groupIndex = GROUPS.findIndex((g, i) => generateGroupCode(i) === code.trim().toUpperCase());
+                if (groupIndex !== -1) {
+                    setCurrentGroupAccess(GROUPS[groupIndex]);
+                    setAccessCode('');
+                    setAccessError('');
+                } else if (code.trim().toUpperCase() === 'TEACHER') {
+                    setCurrentGroupAccess('TEACHER');
+                    setAccessCode('');
+                    setAccessError('');
+                } else {
+                    setAccessError('Invalid access code');
+                }
+            };
+
+            const resetPurchases = () => {
+                const newPurchases = {};
+                GROUPS.forEach(group => {
+                    newPurchases[group] = [];
+                });
+                setPurchases(newPurchases);
+                setPurchasesSubmitted({});
+            };
+
+            const resetEverything = () => {
+                setToolChoices({});
+                setPurchases({});
+                setSetupLocked(false);
+                setPurchasesSubmitted({});
+                setCurrentGroupAccess(null);
+            };
+
+            const exportCSV = () => {
+                const headers = ['Group', 'Tool Unlocked', 'Unlock Cost', 'Tools Purchased', 'Investment Spent', 'Direct Sales', 'Redistributed Revenue', 'Total Revenue', 'Net Outcome'];
+                const rows = GROUPS.map(group => {
+                    const calc = calculations[group];
+                    const purchasedList = calc.purchasedTools.map(p => `${p.tool} from ${p.fromGroup}`).join('; ');
+                    return [
+                        group,
+                        calc.tool || 'None',
+                        calc.unlockCost.toFixed(2),
+                        purchasedList || 'None',
+                        calc.investmentSpent.toFixed(2),
+                        calc.directSalesEarned.toFixed(2),
+                        calc.redistributedRevenueReceived.toFixed(2),
+                        calc.totalRevenue.toFixed(2),
+                        calc.netOutcome.toFixed(2)
+                    ];
+                });
+
+                const csv = [headers.join(','), ...rows.map(r => r.map(cell => `"${cell}"`).join(','))].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'digital-tool-market-results.csv';
+                a.click();
+            };
+
+            if (!currentGroupAccess) {
+                return React.createElement('div', { className: 'app-container' },
+                    React.createElement('header', { className: 'header' },
+                        React.createElement('h1', null, 'Digital Tool Market'),
+                        React.createElement('p', null, 'An Educational Investment & Economics Simulation')
+                    ),
+                    React.createElement('div', { className: 'access-control' },
+                        React.createElement('h3', { style: { marginBottom: '1rem' } }, 'Enter Access Code'),
+                        React.createElement('p', { style: { color: 'var(--text-secondary)', marginBottom: '1rem' } },
+                            'Groups: Use your group code • Teacher: Use "TEACHER"'
+                        ),
+                        React.createElement('div', { style: { display: 'flex', gap: '1rem', maxWidth: '400px' } },
+                            React.createElement('input', {
+                                type: 'text',
+                                placeholder: 'Enter code...',
+                                value: accessCode,
+                                onChange: (e) => setAccessCode(e.target.value),
+                                onKeyPress: (e) => e.key === 'Enter' && handleAccessCode(accessCode)
+                            }),
+                            React.createElement('button', {
+                                className: 'btn',
+                                onClick: () => handleAccessCode(accessCode)
+                            }, 'Access')
+                        ),
+                        accessError && React.createElement('div', { className: 'error-message' }, accessError),
+                        React.createElement('div', { style: { marginTop: '2rem', padding: '1rem', background: 'var(--bg-card)', borderRadius: '8px' } },
+                            React.createElement('h4', { style: { marginBottom: '0.5rem' } }, 'Group Codes:'),
+                            React.createElement('div', { style: { fontFamily: 'IBM Plex Mono, monospace', fontSize: '0.9rem' } },
+                                GROUPS.map((group, i) =>
+                                    React.createElement('div', { key: group, style: { marginBottom: '0.3rem' } },
+                                        group, ': ',
+                                        React.createElement('span', { style: { color: 'var(--accent-primary)' } }, generateGroupCode(i))
+                                    )
+                                )
+                            )
+                        )
+                    )
+                );
+            }
+
+            return React.createElement('div', { className: 'app-container' },
+                React.createElement('header', { className: 'header' },
+                    React.createElement('h1', null, 'Digital Tool Market'),
+                    React.createElement('p', null, 'An Educational Investment & Economics Simulation')
+                ),
+                React.createElement('div', { style: { marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' } },
+                    React.createElement('div', null,
+                        React.createElement('span', { style: { color: 'var(--text-secondary)' } }, 'Logged in as: '),
+                        React.createElement('span', { className: 'badge badge-primary' }, currentGroupAccess)
+                    ),
+                    React.createElement('button', {
+                        className: 'btn btn-secondary',
+                        onClick: () => setCurrentGroupAccess(null)
+                    }, 'Sign Out')
+                ),
+                React.createElement('div', { className: 'tabs' },
+                    React.createElement('button', {
+                        className: `tab ${activeTab === 'unlock' ? 'active' : ''}`,
+                        onClick: () => setActiveTab('unlock')
+                    }, '1. Unlock Tools'),
+                    React.createElement('button', {
+                        className: `tab ${activeTab === 'purchase' ? 'active' : ''}`,
+                        onClick: () => setActiveTab('purchase')
+                    }, '2. Purchase Tools'),
+                    React.createElement('button', {
+                        className: `tab ${activeTab === 'dashboard' ? 'active' : ''}`,
+                        onClick: () => setActiveTab('dashboard')
+                    }, '📊 Dashboard')
+                ),
+                activeTab === 'unlock' && React.createElement(UnlockToolsTab, {
+                    toolChoices,
+                    handleToolChoice,
+                    setupLocked,
+                    setSetupLocked,
+                    calculations,
+                    isTeacher: currentGroupAccess === 'TEACHER',
+                    currentGroup: currentGroupAccess
+                }),
+                activeTab === 'purchase' && React.createElement(PurchaseTab, {
+                    purchases,
+                    handlePurchaseTool,
+                    handleSubmitPurchases,
+                    purchasesSubmitted,
+                    calculations,
+                    toolChoices,
+                    isTeacher: currentGroupAccess === 'TEACHER',
+                    currentGroup: currentGroupAccess,
+                    setupLocked
+                }),
+                activeTab === 'dashboard' && React.createElement(DashboardTab, {
+                    calculations,
+                    resetPurchases,
+                    resetEverything,
+                    exportCSV,
+                    isTeacher: currentGroupAccess === 'TEACHER',
+                    purchasesSubmitted,
+                    setPurchasesSubmitted
+                })
+            );
+        }
+
+        function UnlockToolsTab({ toolChoices, handleToolChoice, setupLocked, setSetupLocked, calculations, isTeacher, currentGroup }) {
+            const groupsToShow = isTeacher ? GROUPS : [currentGroup];
+            const unlockedTools = Object.values(toolChoices).filter(t => t);
+
+            return React.createElement('div', null,
+                isTeacher && React.createElement('div', { className: 'card' },
+                    React.createElement('div', { className: 'card-header' },
+                        React.createElement('h3', { className: 'card-title' }, 'Teacher Controls'),
+                        setupLocked && React.createElement('span', { className: 'badge badge-warning' }, '🔒 Setup Locked')
+                    ),
+                    React.createElement('p', { style: { color: 'var(--text-secondary)', marginBottom: '1rem' } },
+                        'Lock setup once all groups have chosen their tools to prevent changes during purchase phase.'
+                    ),
+                    React.createElement('button', {
+                        className: setupLocked ? 'btn btn-secondary' : 'btn',
+                        onClick: () => setSetupLocked(!setupLocked)
+                    }, setupLocked ? 'Unlock Setup' : 'Lock Setup')
+                ),
+                React.createElement('div', { className: 'card' },
+                    React.createElement('div', { className: 'card-header' },
+                        React.createElement('h3', { className: 'card-title' },
+                            'Tool Selection',
+                            React.createElement(Tooltip, { text: 'Each group must unlock a DIFFERENT tool using their $25 Group Account. This tool will be sold to other groups.' })
+                        )
+                    ),
+                    React.createElement('div', { className: 'info-message', style: { marginBottom: '1rem' } },
+                        '⚠️ Important: Each group must choose a different tool. Once a tool is unlocked by one group, it cannot be chosen by others.'
+                    ),
+                    React.createElement('div', { className: 'tool-grid' },
+                        groupsToShow.map(group => {
+                            const selectedTool = toolChoices[group];
+                            return React.createElement('div', { key: group, className: 'tool-selector' },
+                                React.createElement('label', null, group),
+                                React.createElement('select', {
+                                    value: selectedTool || '',
+                                    onChange: (e) => handleToolChoice(group, e.target.value),
+                                    disabled: setupLocked && !isTeacher
+                                },
+                                    React.createElement('option', { value: '' }, 'Select a tool...'),
+                                    Object.keys(TOOLS).map(tool => {
+                                        const isUnlocked = unlockedTools.includes(tool);
+                                        const isMyTool = selectedTool === tool;
+                                        const isDisabled = isUnlocked && !isMyTool;
+                                        
+                                        return React.createElement('option', { 
+                                            key: tool, 
+                                            value: tool,
+                                            disabled: isDisabled
+                                        }, `${tool} - $${TOOLS[tool]}${isDisabled ? ' (Already unlocked)' : ''}`);
+                                    })
+                                ),
+                                selectedTool && React.createElement('div', { className: 'balance-display' },
+                                    React.createElement('div', null,
+                                        React.createElement('div', { className: 'balance-label' }, 'Unlock Cost'),
+                                        React.createElement('div', { className: 'balance-amount', style: { color: 'var(--error)' } },
+                                            `-$${calculations[group].unlockCost}`
+                                        )
+                                    ),
+                                    React.createElement('div', null,
+                                        React.createElement('div', { className: 'balance-label' }, 'Group Account End'),
+                                        React.createElement('div', { className: 'balance-amount' },
+                                            `$${calculations[group].groupAccountEnd}`
+                                        )
+                                    )
+                                )
+                            );
+                        })
+                    )
+                )
+            );
+        }
+
+        function PurchaseTab({ purchases, handlePurchaseTool, handleSubmitPurchases, purchasesSubmitted, calculations, toolChoices, isTeacher, currentGroup, setupLocked }) {
+            if (!setupLocked && !isTeacher) {
+                return React.createElement('div', { className: 'card' },
+                    React.createElement('div', { className: 'card-header' },
+                        React.createElement('h3', { className: 'card-title' }, '⏳ Waiting for Setup to be Locked')
+                    ),
+                    React.createElement('p', { style: { color: 'var(--text-secondary)' } },
+                        'The teacher needs to lock the tool setup before purchases can begin.'
+                    )
+                );
+            }
+
+            const groupsToShow = isTeacher ? GROUPS : [currentGroup];
+
+            return React.createElement('div', null,
+                groupsToShow.map(group =>
+                    React.createElement(PurchaseCard, {
+                        key: group,
+                        group,
+                        purchases: purchases[group] || [],
+                        handlePurchaseTool,
+                        handleSubmitPurchases,
+                        isSubmitted: purchasesSubmitted[group],
+                        calculation: calculations[group],
+                        toolChoices,
+                        isTeacher
+                    })
+                )
+            );
+        }
+
+        function PurchaseCard({ group, purchases, handlePurchaseTool, handleSubmitPurchases, isSubmitted, calculation, toolChoices, isTeacher }) {
+            const [error, setError] = useState('');
+
+            const validateAndSubmit = () => {
+                if (calculation.investmentSpent > INITIAL_BALANCE) {
+                    setError(`Total purchases ($${calculation.investmentSpent}) exceeds budget ($${INITIAL_BALANCE})`);
+                    return;
+                }
+                setError('');
+                handleSubmitPurchases(group);
+            };
+
+            const availableTools = GROUPS.filter(g => g !== group)
+                .map(g => ({ group: g, tool: toolChoices[g] }))
+                .filter(item => item.tool);
+
+            return React.createElement('div', { className: 'card' },
+                React.createElement('div', { className: 'card-header' },
+                    React.createElement('h3', { className: 'card-title' },
+                        `${group} - Purchase Tools`,
+                        React.createElement(Tooltip, { text: 'Select tools to purchase from OTHER groups at full price. Click to purchase/unpurchase. Unspent money is redistributed based on popularity.' })
+                    ),
+                    isSubmitted && React.createElement('span', { className: 'badge badge-primary' }, '✓ Submitted')
+                ),
+
+                React.createElement('div', { className: 'balance-display', style: { marginBottom: '1.5rem' } },
+                    React.createElement('div', null,
+                        React.createElement('div', { className: 'balance-label' }, 'Starting Budget'),
+                        React.createElement('div', { className: 'balance-amount' }, `$${INITIAL_BALANCE}`)
+                    ),
+                    React.createElement('div', null,
+                        React.createElement('div', { className: 'balance-label' }, 'Spent'),
+                        React.createElement('div', { className: 'balance-amount', style: { color: 'var(--error)' } },
+                            `$${calculation.investmentSpent.toFixed(2)}`
+                        )
+                    ),
+                    React.createElement('div', null,
+                        React.createElement('div', { className: 'balance-label' }, 'Remaining'),
+                        React.createElement('div', { className: `balance-amount ${calculation.investmentUnspent < 0 ? 'negative' : ''}` },
+                            `$${calculation.investmentUnspent.toFixed(2)}`
+                        )
+                    )
+                ),
+
+                availableTools.length === 0 && React.createElement('div', { className: 'warning-message' },
+                    '⚠️ No tools available to purchase yet. Other groups need to unlock their tools first.'
+                ),
+
+                availableTools.length > 0 && React.createElement('div', null,
+                    React.createElement('h4', { style: { marginBottom: '1rem' } }, 'Available Tools (Click to Purchase):'),
+                    availableTools.map(({ group: targetGroup, tool }) => {
+                        const price = TOOLS[tool];
+                        const isPurchased = purchases.some(p => p.tool === tool && p.fromGroup === targetGroup);
+                        const canAfford = calculation.investmentSpent + price <= INITIAL_BALANCE || isPurchased;
+
+                        return React.createElement('div', {
+                            key: targetGroup,
+                            className: `tool-purchase-option ${isPurchased ? 'selected' : ''} ${!canAfford ? 'disabled' : ''}`,
+                            onClick: () => {
+                                if (canAfford && (!isSubmitted || isTeacher)) {
+                                    handlePurchaseTool(group, targetGroup, tool);
+                                }
+                            }
+                        },
+                            React.createElement('div', { className: 'tool-purchase-header' },
+                                React.createElement('div', null,
+                                    React.createElement('div', { className: 'tool-name' }, 
+                                        isPurchased ? `✓ ${tool}` : tool
+                                    ),
+                                    React.createElement('div', { className: 'tool-info' }, 
+                                        `from ${targetGroup}`
+                                    )
+                                ),
+                                React.createElement('div', { className: 'tool-price' }, `$${price}`)
+                            ),
+                            !canAfford && React.createElement('div', { style: { fontSize: '0.85rem', color: 'var(--error)', marginTop: '0.5rem' } },
+                                '⚠️ Insufficient budget'
+                            )
+                        );
+                    })
+                ),
+
+                purchases.length > 0 && React.createElement('div', { className: 'purchase-summary' },
+                    React.createElement('h4', { style: { marginBottom: '1rem' } }, 'Your Purchases:'),
+                    purchases.map((purchase, idx) =>
+                        React.createElement('div', { key: idx, className: 'purchased-tool-item' },
+                            React.createElement('span', null, `${purchase.tool} from ${purchase.fromGroup}`),
+                            React.createElement('span', { style: { fontWeight: 700, color: 'var(--accent-primary)' } }, 
+                                `$${purchase.price}`
+                            )
+                        )
+                    ),
+                    React.createElement('div', { className: 'summary-row' },
+                        React.createElement('span', null, 'Total Spent:'),
+                        React.createElement('span', { style: { color: 'var(--error)' } }, `$${calculation.investmentSpent.toFixed(2)}`)
+                    ),
+                    React.createElement('div', { className: 'summary-row' },
+                        React.createElement('span', null, 'Remaining Budget:'),
+                        React.createElement('span', { className: calculation.investmentUnspent < 0 ? 'negative' : 'positive' }, 
+                            `$${calculation.investmentUnspent.toFixed(2)}`
+                        )
+                    )
+                ),
+
+                error && React.createElement('div', { className: 'error-message' }, error),
+                calculation.investmentUnspent < 0 && React.createElement('div', { className: 'error-message' },
+                    `You've exceeded your budget by $${Math.abs(calculation.investmentUnspent).toFixed(2)}`
+                ),
+
+                !isSubmitted && React.createElement('button', {
+                    className: 'btn',
+                    onClick: validateAndSubmit,
+                    disabled: calculation.investmentSpent > INITIAL_BALANCE,
+                    style: { marginTop: '1rem', width: '100%' }
+                }, 'Submit Purchases'),
+
+                isSubmitted && React.createElement('div', { className: 'success-message' },
+                    '✓ Purchases submitted successfully!'
+                )
+            );
+        }
+
+        function DashboardTab({ calculations, resetPurchases, resetEverything, exportCSV, isTeacher, purchasesSubmitted, setPurchasesSubmitted }) {
+            return React.createElement('div', null,
+                isTeacher && React.createElement('div', { className: 'card' },
+                    React.createElement('div', { className: 'card-header' },
+                        React.createElement('h3', { className: 'card-title' }, 'Teacher Controls')
+                    ),
+                    React.createElement('div', { className: 'button-group' },
+                        React.createElement('button', { className: 'btn', onClick: exportCSV }, '📥 Export Results (CSV)'),
+                        React.createElement('button', { className: 'btn btn-secondary', onClick: resetPurchases }, '🔄 Reset Purchases Only'),
+                        React.createElement('button', { className: 'btn btn-danger', onClick: resetEverything }, '⚠️ Reset Everything')
+                    ),
+                    React.createElement('div', { style: { marginTop: '1rem' } },
+                        React.createElement('h4', { style: { marginBottom: '0.5rem' } }, 'Submission Status:'),
+                        React.createElement('div', { style: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' } },
+                            GROUPS.map(group =>
+                                React.createElement('span', {
+                                    key: group,
+                                    className: purchasesSubmitted[group] ? 'badge badge-primary' : 'badge badge-warning'
+                                }, `${group}: ${purchasesSubmitted[group] ? '✓ Submitted' : '⏳ Pending'}`)
+                            )
+                        ),
+                        Object.values(purchasesSubmitted).some(v => v) && React.createElement('button', {
+                            className: 'btn btn-secondary',
+                            onClick: () => setPurchasesSubmitted({}),
+                            style: { marginTop: '1rem' }
+                        }, 'Unlock All Submissions')
+                    )
+                ),
+                React.createElement('div', { className: 'card' },
+                    React.createElement('div', { className: 'card-header' },
+                        React.createElement('h3', { className: 'card-title' }, 'Results Dashboard')
+                    ),
+                    React.createElement('div', { style: { overflowX: 'auto' } },
+                        React.createElement('table', { className: 'dashboard-table' },
+                            React.createElement('thead', null,
+                                React.createElement('tr', null,
+                                    React.createElement('th', null, 'Group'),
+                                    React.createElement('th', null, 'Tool Unlocked'),
+                                    React.createElement('th', null, 'Unlock Cost'),
+                                    React.createElement('th', null, 'Tools Purchased'),
+                                    React.createElement('th', null, 'Investment Spent'),
+                                    React.createElement('th', null, 'Investment Unspent'),
+                                    React.createElement('th', null, 'Direct Sales', React.createElement(Tooltip, { text: 'Money received from other groups purchasing your tool' })),
+                                    React.createElement('th', null, 'Redistributed Rev', React.createElement(Tooltip, { text: 'Share of unspent money from other groups, weighted by your sales popularity' })),
+                                    React.createElement('th', null, 'Total Revenue'),
+                                    React.createElement('th', null, 'Net Outcome')
+                                )
+                            ),
+                            React.createElement('tbody', null,
+                                GROUPS.map(group => {
+                                    const calc = calculations[group];
+                                    const purchasedCount = calc.purchasedTools.length;
+                                    return React.createElement('tr', { key: group },
+                                        React.createElement('td', { style: { fontWeight: 600 } }, group),
+                                        React.createElement('td', null, calc.tool || '-'),
+                                        React.createElement('td', { className: 'negative' }, `$${calc.unlockCost.toFixed(2)}`),
+                                        React.createElement('td', null, purchasedCount > 0 ? `${purchasedCount} tool${purchasedCount > 1 ? 's' : ''}` : '-'),
+                                        React.createElement('td', { className: 'negative' }, `$${calc.investmentSpent.toFixed(2)}`),
+                                        React.createElement('td', null, `$${calc.investmentUnspent.toFixed(2)}`),
+                                        React.createElement('td', { className: 'positive' }, `$${calc.directSalesEarned.toFixed(2)}`),
+                                        React.createElement('td', { className: 'positive' }, `$${calc.redistributedRevenueReceived.toFixed(2)}`),
+                                        React.createElement('td', { className: 'positive', style: { fontWeight: 600 } }, `$${calc.totalRevenue.toFixed(2)}`),
+                                        React.createElement('td', {
+                                            className: calc.netOutcome >= 0 ? 'positive' : 'negative',
+                                            style: { fontWeight: 700, fontSize: '1.1rem' }
+                                        }, `$${calc.netOutcome.toFixed(2)}`)
+                                    );
+                                })
+                            )
+                        )
+                    )
+                ),
+                React.createElement('div', { className: 'card' },
+                    React.createElement('div', { className: 'card-header' },
+                        React.createElement('h3', { className: 'card-title' }, 'How It Works')
+                    ),
+                    React.createElement('div', { style: { color: 'var(--text-secondary)', lineHeight: 1.8 } },
+                        React.createElement('h4', { style: { color: 'var(--text-primary)', marginBottom: '0.5rem' } }, 'Purchasing Tools'),
+                        React.createElement('p', { style: { marginBottom: '1.5rem' } }, 'Each group has $25 to purchase tools from OTHER groups. Click on a tool to purchase it at full price. Click again to unpurchase.'),
+                        React.createElement('h4', { style: { color: 'var(--text-primary)', marginBottom: '0.5rem' } }, 'Direct Sales Earned'),
+                        React.createElement('p', { style: { marginBottom: '1.5rem' } }, 'Sum of all purchases received from other groups for your tool.'),
+                        React.createElement('h4', { style: { color: 'var(--text-primary)', marginBottom: '0.5rem' } }, 'Redistributed Revenue'),
+                        React.createElement('p', { style: { marginBottom: '1rem' } }, 'When groups don\'t spend all $25 of their budget, the unspent amount is redistributed to OTHER groups (not the donor) based on popularity:'),
+                        React.createElement('ul', { style: { marginLeft: '1.5rem', marginBottom: '1.5rem' } },
+                            React.createElement('li', null, 'If you earned more direct sales, you get a larger share of redistribution'),
+                            React.createElement('li', null, 'Groups cannot receive redistribution from their own unspent money'),
+                            React.createElement('li', null, 'Formula: (Your Direct Sales / Total Other Groups\' Sales) × Donor\'s Unspent Amount')
+                        ),
+                        React.createElement('h4', { style: { color: 'var(--text-primary)', marginBottom: '0.5rem' } }, 'Net Outcome'),
+                        React.createElement('p', null, 'Total Revenue (Direct Sales + Redistributed) minus Unlock Cost = Your profit or loss')
+                    )
+                )
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(DigitalToolMarket));
+    </script>
+</body>
+</html>
